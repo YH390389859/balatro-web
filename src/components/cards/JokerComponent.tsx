@@ -1,5 +1,6 @@
 import type { Joker } from '../../game/types';
 import { getJokerRegistry } from '../../game/jokers';
+import { useTranslation } from '../../i18n/useTranslation';
 
 interface Props {
   joker: Joker;
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export function JokerComponent({ joker, onClick, onSell }: Props) {
+  const { t } = useTranslation();
   const registry = getJokerRegistry();
   const def = registry.get(joker.defId);
 
@@ -31,7 +33,7 @@ export function JokerComponent({ joker, onClick, onSell }: Props) {
           style={{ marginTop: 4, fontSize: '0.4rem' }}
           onClick={(e) => { e.stopPropagation(); onSell(); }}
         >
-          Sell ${joker.sellValue}
+          {t('action.sell')} ${joker.sellValue}
         </button>
       )}
     </div>

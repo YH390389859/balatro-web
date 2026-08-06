@@ -1,4 +1,5 @@
 import type { PlayingCard } from '../../game/types';
+import { useTranslation } from '../../i18n/useTranslation';
 
 const SUIT_SYMBOLS: Record<string, string> = {
   hearts: '♥',
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export function CardComponent({ card, onClick, selected, faceDown, small }: Props) {
+  const { t } = useTranslation();
   const classNames = [
     'playing-card',
     card.suit,
@@ -37,7 +39,7 @@ export function CardComponent({ card, onClick, selected, faceDown, small }: Prop
         <div className="card-suit-center" style={{ fontSize: '1rem', color: '#8a8a7a' }}>
           ■
         </div>
-        <span style={{ fontSize: '0.45rem', color: '#8a8a7a' }}>Stone</span>
+        <span style={{ fontSize: '0.45rem', color: '#8a8a7a' }}>{t('enhancement.stone')}</span>
       </div>
     );
   }
@@ -65,7 +67,7 @@ export function CardComponent({ card, onClick, selected, faceDown, small }: Prop
           marginTop: 2,
           textTransform: 'uppercase',
         }}>
-          {card.enhancement}
+          {card.enhancement ? t(`enhancement.${card.enhancement}` as any) : ''}
         </span>
       )}
     </div>

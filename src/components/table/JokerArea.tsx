@@ -1,9 +1,11 @@
 import { useGameStore } from '../../store/store';
 import { JokerComponent } from '../cards/JokerComponent';
+import { useTranslation } from '../../i18n/useTranslation';
 
 export function JokerArea() {
   const state = useGameStore(s => s.state);
   const dispatch = useGameStore(s => s.dispatch);
+  const { t } = useTranslation();
   if (!state) return null;
 
   const handleSell = (uid: string) => {
@@ -27,7 +29,7 @@ export function JokerArea() {
           />
         ) : (
           <div key={`empty-${idx}`} className="joker-slot">
-            <span style={{ fontSize: '0.5rem' }}>Empty</span>
+            <span style={{ fontSize: '0.5rem' }}>{t('table.empty_joker')}</span>
           </div>
         ),
       )}

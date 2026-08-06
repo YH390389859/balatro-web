@@ -1,8 +1,10 @@
 import { useGameStore } from '../../store/store';
 import { JokerComponent } from '../cards/JokerComponent';
+import { useTranslation } from '../../i18n/useTranslation';
 
 export function ShopScreen() {
   const state = useGameStore(s => s.state);
+  const { t } = useTranslation();
   const dispatch = useGameStore(s => s.dispatch);
   if (!state || !state.shop) return null;
 
@@ -28,17 +30,17 @@ export function ShopScreen() {
     <div className="shop-screen">
       <div className="shop-header">
         <h2 style={{ fontFamily: 'var(--font-pixel)', fontSize: 'var(--text-xl)', color: 'var(--color-money)' }}>
-          SHOP
+          {t('shop.title')}
         </h2>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <span style={{ fontFamily: 'var(--font-pixel)', color: 'var(--color-money)', fontSize: 'var(--text-lg)' }}>
             ${state.money}
           </span>
           <button className="btn btn-small" onClick={handleReroll} disabled={state.money < shop.rerollCost}>
-            Reroll (${shop.rerollCost})
+            {t('shop.reroll')} (${shop.rerollCost})
           </button>
           <button className="btn btn-primary" onClick={handleSkip}>
-            Next Blind →
+            {t('shop.next_blind')}
           </button>
         </div>
       </div>
@@ -46,12 +48,12 @@ export function ShopScreen() {
       {/* Jokers for sale */}
       <div>
         <h3 style={{ fontFamily: 'var(--font-pixel)', fontSize: 'var(--text-sm)', color: 'var(--color-text)', marginBottom: 12 }}>
-          Jokers
+          {t('shop.jokers')}
         </h3>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
           {shop.jokers.length === 0 && (
             <span style={{ color: 'var(--color-text-dim)', fontSize: 'var(--text-sm)' }}>
-              No jokers available
+              {t('shop.no_jokers')}
             </span>
           )}
           {shop.jokers.map(joker => (
@@ -66,7 +68,7 @@ export function ShopScreen() {
       {/* Consumables for sale */}
       <div>
         <h3 style={{ fontFamily: 'var(--font-pixel)', fontSize: 'var(--text-sm)', color: 'var(--color-text)', marginBottom: 12 }}>
-          Cards
+          {t('shop.cards')}
         </h3>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
           {shop.consumables.map(cons => (
@@ -95,7 +97,7 @@ export function ShopScreen() {
         border: '1px solid var(--color-border)',
       }}>
         <span style={{ fontFamily: 'var(--font-pixel)', fontSize: 'var(--text-xs)', color: 'var(--color-text-dim)' }}>
-          Deck: {state.deck.length} cards | Jokers: {state.jokers.length}/{state.jokerSlots} | Consumables: {state.consumables.filter(c => c !== null).length}/{state.consumableSlots}
+          {t('shop.deck_info', { deck: state.deck.length, jokers: state.jokers.length, maxJokers: state.jokerSlots, cons: state.consumables.filter(c => c !== null).length, maxCons: state.consumableSlots })}
         </span>
       </div>
     </div>

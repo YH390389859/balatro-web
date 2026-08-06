@@ -1,8 +1,10 @@
 import { useGameStore } from '../../store/store';
+import { useTranslation } from '../../i18n/useTranslation';
 
 export function BlindSelect() {
   const state = useGameStore(s => s.state);
   const dispatch = useGameStore(s => s.dispatch);
+  const { t } = useTranslation();
   if (!state) return null;
 
   const blinds = state.blinds;
@@ -11,15 +13,14 @@ export function BlindSelect() {
     dispatch({ type: 'SELECT_BLIND', blindIndex: index });
   };
 
-  const labels = ['Small Blind', 'Big Blind', 'Boss Blind'];
+  const labels = [t('top.small_blind'), t('top.big_blind'), t('top.boss_blind')];
   const colors = ['var(--color-chips)', 'var(--color-mult)', 'var(--color-rare)'];
 
   return (
     <div className="blind-select">
-      {/* Skip button */}
       <div style={{ position: 'absolute', top: 60, right: 24 }}>
         <button className="btn" onClick={() => handleSelect(0)}>
-          Skip to Small Blind
+          {t('blind.skip')}
         </button>
       </div>
 
@@ -46,7 +47,7 @@ export function BlindSelect() {
             {blind.scoreRequired.toLocaleString()}
           </div>
           <div className="blind-reward">
-            Reward: ${blind.reward}
+            {t('blind.reward')}: ${blind.reward}
           </div>
         </div>
       ))}
