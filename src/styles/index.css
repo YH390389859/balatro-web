@@ -1,0 +1,458 @@
+/* ============================================================
+   Balatro Web — Main Stylesheet
+   ============================================================ */
+
+@import './variables.css';
+@import './crt.css';
+@import './cards.css';
+
+/* ---- Reset ---- */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---- App Shell ---- */
+.app {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ---- Game Table ---- */
+.game-table {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ---- Top Bar ---- */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--topbar-height);
+  padding: 0 var(--spacing-md);
+  background: var(--color-bg-light);
+  border-bottom: 1px solid var(--color-border);
+  z-index: 10;
+}
+
+.top-bar .blind-info {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-family: var(--font-pixel);
+  font-size: var(--text-sm);
+}
+
+.top-bar .round-info {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+}
+
+.top-bar .resource {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-family: var(--font-pixel);
+  font-size: var(--text-xs);
+}
+
+.top-bar .resource .label {
+  color: var(--color-text-dim);
+}
+
+.top-bar .resource .value {
+  color: var(--color-text-bright);
+  font-size: var(--text-lg);
+}
+
+.money-display {
+  font-family: var(--font-pixel);
+  font-size: var(--text-lg);
+  color: var(--color-money);
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.3);
+}
+
+/* ---- Play Area ---- */
+.play-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-md);
+  gap: var(--spacing-sm);
+  position: relative;
+}
+
+/* Joker slots row */
+.joker-slots {
+  display: flex;
+  gap: var(--spacing-sm);
+  justify-content: center;
+  padding: var(--spacing-xs) 0;
+  min-height: var(--joker-area-height);
+  flex-wrap: wrap;
+}
+
+.joker-slot {
+  width: var(--joker-width);
+  height: var(--joker-height);
+  border: 2px dashed var(--color-border);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-dim);
+  font-size: var(--text-xs);
+}
+
+.joker-slot.filled {
+  border: none;
+}
+
+/* Consumable slots */
+.consumable-slots {
+  display: flex;
+  gap: var(--spacing-sm);
+  justify-content: center;
+  padding: var(--spacing-xs) 0;
+  position: absolute;
+  top: var(--spacing-md);
+  right: var(--spacing-md);
+}
+
+/* Played cards area */
+.played-area {
+  display: flex;
+  gap: var(--card-gap);
+  justify-content: center;
+  align-items: center;
+  min-height: calc(var(--card-height) + 20px);
+  padding: var(--spacing-sm);
+}
+
+/* Hand area */
+.hand-area {
+  display: flex;
+  gap: var(--card-gap);
+  justify-content: center;
+  align-items: flex-end;
+  padding: var(--spacing-md) 0;
+  margin-top: auto;
+  min-height: calc(var(--card-height) + 20px);
+  flex-wrap: wrap;
+  overflow-x: auto;
+}
+
+/* Score display */
+.score-display {
+  text-align: center;
+  padding: var(--spacing-md);
+  font-family: var(--font-pixel);
+}
+
+.score-display .hand-type {
+  font-size: var(--text-lg);
+  color: var(--color-text-bright);
+  margin-bottom: var(--spacing-xs);
+}
+
+.score-display .score-numbers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+  font-size: var(--text-2xl);
+}
+
+.score-display .chips {
+  color: var(--color-chips);
+  text-shadow: 0 0 12px rgba(78, 205, 196, 0.5);
+}
+
+.score-display .mult {
+  color: var(--color-mult);
+  text-shadow: 0 0 12px rgba(255, 107, 53, 0.5);
+}
+
+.score-display .total {
+  color: var(--color-money);
+  text-shadow: 0 0 12px rgba(255, 215, 0, 0.5);
+  font-size: var(--text-3xl);
+  margin-top: var(--spacing-sm);
+}
+
+/* ---- Action Bar ---- */
+.action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+  height: var(--actionbar-height);
+  padding: 0 var(--spacing-md);
+  background: var(--color-bg-light);
+  border-top: 1px solid var(--color-border);
+  z-index: 10;
+}
+
+/* ---- Buttons ---- */
+.btn {
+  font-family: var(--font-pixel);
+  font-size: var(--text-xs);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border: 2px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-light);
+  transform: scale(1.02);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  border-color: var(--color-money);
+  color: var(--color-money);
+  background: rgba(255, 215, 0, 0.1);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: rgba(255, 215, 0, 0.2);
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.3);
+}
+
+.btn-danger {
+  border-color: var(--color-xmult);
+  color: var(--color-xmult);
+  background: rgba(255, 45, 85, 0.1);
+}
+
+.btn-small {
+  font-size: 0.5rem;
+  padding: var(--spacing-xs) var(--spacing-sm);
+}
+
+/* ---- Shop ---- */
+.shop-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-lg);
+  gap: var(--spacing-lg);
+  overflow-y: auto;
+}
+
+.shop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--spacing-md);
+}
+
+.shop-slot {
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+  padding: var(--spacing-md);
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.shop-slot:hover {
+  border-color: var(--color-border-light);
+  background: var(--color-surface-hover);
+}
+
+.shop-slot .price {
+  font-family: var(--font-pixel);
+  font-size: var(--text-sm);
+  color: var(--color-money);
+}
+
+.shop-slot.cannot-afford {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---- Blind Select ---- */
+.blind-select {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--spacing-xl);
+  padding: var(--spacing-xl);
+}
+
+.blind-card {
+  width: 180px;
+  padding: var(--spacing-lg);
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  font-family: var(--font-pixel);
+}
+
+.blind-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--color-border-light);
+}
+
+.blind-card.boss {
+  border-color: var(--color-rare);
+}
+
+.blind-card .blind-name {
+  font-size: var(--text-base);
+  color: var(--color-text-bright);
+  margin-bottom: var(--spacing-sm);
+}
+
+.blind-card .blind-score {
+  font-size: var(--text-xl);
+  color: var(--color-chips);
+  margin-bottom: var(--spacing-sm);
+}
+
+.blind-card .blind-reward {
+  font-size: var(--text-xs);
+  color: var(--color-money);
+}
+
+/* ---- Title Screen ---- */
+.title-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--spacing-xl);
+}
+
+.title-screen .title {
+  font-family: var(--font-pixel);
+  font-size: 3rem;
+  color: var(--color-money);
+  text-shadow:
+    0 0 20px rgba(255, 215, 0, 0.5),
+    4px 4px 0 rgba(255, 107, 53, 0.3);
+  text-align: center;
+  animation: title-pulse 2s ease-in-out infinite;
+}
+
+@keyframes title-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+
+.title-screen .subtitle {
+  font-family: var(--font-pixel);
+  font-size: var(--text-sm);
+  color: var(--color-text-dim);
+}
+
+.title-screen .menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* ---- Game Over ---- */
+.game-over-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--spacing-xl);
+  text-align: center;
+}
+
+.game-over-screen .big-score {
+  font-family: var(--font-pixel);
+  font-size: var(--text-2xl);
+  color: var(--color-money);
+}
+
+.game-over-screen .ante-reached {
+  font-family: var(--font-pixel);
+  font-size: var(--text-lg);
+  color: var(--color-text-bright);
+}
+
+/* ---- Message Toast ---- */
+.message-toast {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 4px;
+  font-family: var(--font-pixel);
+  font-size: var(--text-sm);
+  z-index: 100;
+  animation: toast-in 0.3s ease;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ---- Utility ---- */
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.flex-row { display: flex; flex-direction: row; }
+.flex-col { display: flex; flex-direction: column; }
+.gap-xs { gap: var(--spacing-xs); }
+.gap-sm { gap: var(--spacing-sm); }
+.gap-md { gap: var(--spacing-md); }

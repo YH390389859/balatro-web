@@ -1,0 +1,289 @@
+/* ============================================================
+   Balatro Web — Playing Card Styles
+   CSS-drawn playing cards (no images needed)
+   ============================================================ */
+
+/* ---- Playing Card ---- */
+.playing-card {
+  width: var(--card-width);
+  height: var(--card-height);
+  border-radius: var(--card-radius);
+  background: #f5f0e8;
+  border: 2px solid #333;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-pixel);
+  font-size: var(--text-sm);
+  color: #1a1a2e;
+}
+
+.playing-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.playing-card.selected {
+  transform: translateY(-12px);
+  border-color: var(--color-money);
+  box-shadow: var(--shadow-glow-gold);
+}
+
+/* Suit colors */
+.playing-card.hearts,
+.playing-card.diamonds {
+  color: var(--color-hearts);
+}
+
+.playing-card.spades,
+.playing-card.clubs {
+  color: var(--color-spades);
+}
+
+.playing-card.hearts .card-suit,
+.playing-card.diamonds .card-suit {
+  color: var(--color-hearts);
+}
+
+.playing-card.spades .card-suit,
+.playing-card.clubs .card-suit {
+  color: var(--color-spades);
+}
+
+/* Card rank (top-left corner) */
+.card-rank-corner {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-size: var(--text-xs);
+  line-height: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Card suit symbol (center) */
+.card-suit-center {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+/* ---- Suit symbols ---- */
+.suit-symbol { display: inline; }
+
+/* ---- Enhancements ---- */
+.playing-card.enhancement-bonus {
+  border-color: var(--color-chips);
+  box-shadow: 0 0 8px rgba(78, 205, 196, 0.4);
+}
+
+.playing-card.enhancement-mult {
+  border-color: var(--color-mult);
+  box-shadow: 0 0 8px rgba(255, 107, 53, 0.4);
+}
+
+.playing-card.enhancement-wild {
+  border-color: #a0a0a0;
+  background: linear-gradient(135deg,
+    rgba(255, 71, 87, 0.1), rgba(83, 82, 237, 0.1),
+    rgba(46, 213, 115, 0.1), rgba(255, 107, 53, 0.1));
+}
+
+.playing-card.enhancement-glass {
+  background: rgba(245, 240, 232, 0.7);
+  border-color: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(2px);
+}
+
+.playing-card.enhancement-steel {
+  background: linear-gradient(135deg, #c0c8d0, #8899aa);
+  border-color: #667788;
+  color: #e8e8f0 !important;
+}
+
+.playing-card.enhancement-stone {
+  background: linear-gradient(135deg, #8a8a7a, #6a6a5a);
+  border-color: #5a5a4a;
+  color: #d0d0c0 !important;
+}
+
+.playing-card.enhancement-gold {
+  background: linear-gradient(135deg, #ffd700, #ffaa00);
+  border-color: #cc8800;
+  box-shadow: var(--shadow-glow-gold);
+}
+
+.playing-card.enhancement-lucky {
+  background: linear-gradient(135deg, #f5f0e8, #ffe0e0);
+  border-color: #ff6b9d;
+  box-shadow: 0 0 8px rgba(255, 107, 157, 0.4);
+}
+
+/* ---- Seals ---- */
+.playing-card.seal-gold {
+  box-shadow: 0 0 0 2px var(--color-money), var(--shadow-card);
+}
+
+.playing-card.seal-red {
+  box-shadow: 0 0 0 2px var(--color-xmult), var(--shadow-card);
+}
+
+.playing-card.seal-blue {
+  box-shadow: 0 0 0 2px #4a90d9, var(--shadow-card);
+}
+
+.playing-card.seal-purple {
+  box-shadow: 0 0 0 2px #9b59b6, var(--shadow-card);
+}
+
+/* ---- Debuffed ---- */
+.playing-card.debuffed {
+  filter: grayscale(100%) brightness(0.6);
+  border-style: dashed;
+}
+
+/* ---- Card Back ---- */
+.playing-card.card-back {
+  background: var(--color-bg-lighter);
+  border-color: var(--color-border);
+  cursor: default;
+}
+
+.playing-card.card-back::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--color-bg-light),
+    var(--color-bg-light) 4px,
+    var(--color-bg-lighter) 4px,
+    var(--color-bg-lighter) 8px
+  );
+}
+
+/* ---- Face-down card ---- */
+.playing-card.face-down {
+  background: var(--color-bg-lighter);
+  border-color: var(--color-border);
+}
+
+.playing-card.face-down .card-rank-corner,
+.playing-card.face-down .card-suit-center {
+  visibility: hidden;
+}
+
+.playing-card.face-down::after {
+  content: '?';
+  position: absolute;
+  font-size: 1.5rem;
+  color: var(--color-text-dim);
+  font-family: var(--font-pixel);
+}
+
+/* ---- Joker Card ---- */
+.joker-card {
+  width: var(--joker-width);
+  height: var(--joker-height);
+  border-radius: 4px;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  transition: transform var(--transition-fast);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  color: var(--color-text);
+  padding: var(--spacing-xs);
+  text-align: center;
+  overflow: hidden;
+}
+
+.joker-card:hover {
+  transform: scale(1.05);
+}
+
+.joker-card .joker-name {
+  font-family: var(--font-pixel);
+  font-size: 0.5rem;
+  margin-bottom: 2px;
+  color: var(--color-text-bright);
+}
+
+.joker-card .joker-desc {
+  font-size: 0.45rem;
+  color: var(--color-text-dim);
+  line-height: 1.2;
+}
+
+/* Joker rarity borders */
+.joker-card.rarity-common { border-color: var(--color-common); }
+.joker-card.rarity-uncommon { border-color: var(--color-uncommon); }
+.joker-card.rarity-rare { border-color: var(--color-rare); }
+.joker-card.rarity-legendary {
+  border-color: transparent;
+  background: linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+              linear-gradient(135deg, #ff6b9d, #ffd700, #ff2d55, #ff6b9d) border-box;
+}
+
+/* Joker editions */
+.joker-card.edition-foil {
+  background: linear-gradient(135deg, var(--color-surface), rgba(78, 205, 196, 0.1));
+  border-color: var(--color-foil);
+}
+
+.joker-card.edition-holographic {
+  background: linear-gradient(135deg, var(--color-surface), rgba(255, 107, 53, 0.1));
+  border-color: var(--color-holographic);
+}
+
+.joker-card.edition-polychrome {
+  background: linear-gradient(135deg, var(--color-surface), rgba(255, 45, 85, 0.1));
+  border-color: var(--color-polychrome);
+}
+
+.joker-card.edition-negative {
+  filter: invert(100%);
+}
+
+/* ---- Consumable Card ---- */
+.consumable-card {
+  width: 56px;
+  height: 80px;
+  border-radius: 4px;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  transition: transform var(--transition-fast);
+  font-family: var(--font-body);
+  font-size: 0.5rem;
+  color: var(--color-text);
+  text-align: center;
+  padding: 2px;
+}
+
+.consumable-card:hover {
+  transform: scale(1.08);
+}
+
+.consumable-card.type-tarot { border-color: #9b59b6; }
+.consumable-card.type-planet { border-color: #4ecdc4; }
+.consumable-card.type-spectral { border-color: #ff2d55; }

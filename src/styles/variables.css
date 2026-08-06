@@ -1,0 +1,98 @@
+/* ============================================================
+   Balatro Web — Design Tokens & CSS Variables
+   ============================================================ */
+
+:root {
+  /* ---- Color Palette ---- */
+  --color-bg: #0d0d1a;
+  --color-bg-light: #1a1a2e;
+  --color-bg-lighter: #2a2a3e;
+  --color-surface: #16213e;
+  --color-surface-hover: #1f3060;
+  --color-border: #333366;
+  --color-border-light: #4a4a8a;
+
+  /* Text */
+  --color-text: #e8e8f0;
+  --color-text-dim: #8888aa;
+  --color-text-bright: #ffffff;
+
+  /* Game colors */
+  --color-chips: #4ecdc4;
+  --color-chips-glow: #7efff5;
+  --color-mult: #ff6b35;
+  --color-mult-glow: #ff9a6c;
+  --color-xmult: #ff2d55;
+  --color-money: #ffd700;
+  --color-money-glow: #ffe44d;
+
+  /* Suit colors */
+  --color-hearts: #ff4757;
+  --color-diamonds: #ff6b35;
+  --color-clubs: #2ed573;
+  --color-spades: #5352ed;
+
+  /* Rarity colors */
+  --color-common: #a0a0b0;
+  --color-uncommon: #4a90d9;
+  --color-rare: #ff4757;
+  --color-legendary: #ff6b9d;
+  --color-legendary-glow: #ff8eb8;
+
+  /* Edition colors */
+  --color-foil: #4ecdc4;
+  --color-holographic: #ff6b35;
+  --color-polychrome: #ff2d55;
+  --color-negative: #2d2d2d;
+
+  /* Joker edition gradients */
+  --gradient-foil: linear-gradient(135deg, #4ecdc4, #a8e6cf, #4ecdc4);
+  --gradient-holographic: linear-gradient(135deg, #ff6b35, #ffd700, #ff6b35);
+  --gradient-polychrome: linear-gradient(135deg, #ff2d55, #ff6b9d, #ff2d55);
+
+  /* ---- Typography ---- */
+  --font-pixel: 'Press Start 2P', 'Courier New', monospace;
+  --font-body: 'Courier New', monospace;
+
+  --text-xs: 0.625rem;
+  --text-sm: 0.75rem;
+  --text-base: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+
+  /* ---- Spacing ---- */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+
+  /* ---- Card Dimensions ---- */
+  --card-width: 72px;
+  --card-height: 104px;
+  --card-radius: 6px;
+  --card-gap: 4px;
+
+  --joker-width: 64px;
+  --joker-height: 92px;
+
+  /* ---- Layout ---- */
+  --topbar-height: 48px;
+  --actionbar-height: 56px;
+  --joker-area-height: 100px;
+
+  /* ---- Effects ---- */
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.6);
+  --shadow-glow-chips: 0 0 12px rgba(78, 205, 196, 0.5);
+  --shadow-glow-mult: 0 0 12px rgba(255, 107, 53, 0.5);
+  --shadow-glow-gold: 0 0 12px rgba(255, 215, 0, 0.5);
+
+  /* ---- Transitions ---- */
+  --transition-fast: 100ms ease;
+  --transition-normal: 200ms ease;
+  --transition-slow: 400ms ease;
+}
