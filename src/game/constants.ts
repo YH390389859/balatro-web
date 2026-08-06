@@ -29,14 +29,14 @@ export function getHandLevelMult(baseMult: number, level: number): number {
 // ---- Ante scaling ----
 // Base requirement for Small Blind at each ante
 export const ANTE_BASE_SCORES: number[] = [
-  300,    // Ante 1
-  800,    // Ante 2
-  1800,   // Ante 3
-  3200,   // Ante 4
-  6000,   // Ante 5
-  11000,  // Ante 6
-  20000,  // Ante 7
-  35000,  // Ante 8
+  200,    // Ante 1 — beatable with Pair/Two Pair
+  600,    // Ante 2
+  1500,   // Ante 3
+  3000,   // Ante 4
+  5500,   // Ante 5
+  10000,  // Ante 6
+  18000,  // Ante 7
+  32000,  // Ante 8
 ];
 
 export const BLIND_MULTIPLIERS = { small: 1.0, big: 1.5, boss: 2.0 };

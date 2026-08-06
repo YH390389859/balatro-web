@@ -92,20 +92,7 @@ export function dispatchAction(state: RunState, action: GameAction, extras: Acti
       if (scoring.total >= state.requiredScore) {
         state.blindDefeated = true;
         state.simSteps.push({ t: 'blind_defeated' });
-        state.money += state.blinds[state.blindIndex]?.reward ?? 0;
         state.runStats.roundsWon++;
-        state.runStats.moneyEarned += state.blinds[state.blindIndex]?.reward ?? 0;
-
-        // Interest: $1 per $5 held
-        const interest = Math.min(Math.floor(state.money / INTEREST_RATE), 5);
-        state.money += interest;
-
-        // Hand payout: $1 per remaining hand
-        state.money += state.hands * HAND_PAYOUT;
-
-        // Gold cards in hand
-        const goldCards = state.hand.filter(c => c.enhancement === 'gold');
-        state.money += goldCards.length * 3;
       } else if (state.hands <= 0) {
         // No more hands — game over
         state.phase = 'game_over';
@@ -160,6 +147,23 @@ export function dispatchAction(state: RunState, action: GameAction, extras: Acti
       if (!state.blindDefeated) return;
 
       state.blindDefeated = false;
+
+      // Give blind reward (if not already given by PLAY_HAND)
+      const blind = state.blinds[state.blindIndex];
+      state.money += blind?.reward ?? 0;
+      state.runStats.moneyEarned += blind?.reward ?? 0;
+
+      // Interest: $1 per $5 held, capped at $5
+      const interest = Math.min(Math.floor(state.money / INTEREST_RATE), 5);
+      state.money += interest;
+
+      // Hand payout: $1 per remaining hand
+      state.money += state.hands * HAND_PAYOUT;
+
+      // Gold cards in hand
+      const goldCards = state.hand.filter(c => c.enhancement === 'gold');
+      state.money += goldCards.length * 3;
+
       state.currentScore = { chips: 0, mult: 0, total: 0, handType: null };
       state.simSteps = [];
       state.playedHandsThisRound = [];

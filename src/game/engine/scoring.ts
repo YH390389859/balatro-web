@@ -36,8 +36,7 @@ export function scoreHand(
   jokerDefs: Map<string, JokerDef>,
   rng: RNGManager,
 ): ScoringResult {
-  let chips = 0;
-  let mult = 0;
+  const score = { chips: 0, mult: 0 };
   const allEffects: Effect[] = [];
   const simSteps: SimStep[] = [];
   const destroyedCards: string[] = [];
@@ -47,8 +46,8 @@ export function scoreHand(
   const baseChips = getHandLevelChips(handResult.baseChips, handLevel);
   const baseMult = getHandLevelMult(handResult.baseMult, handLevel);
 
-  chips += baseChips;
-  mult += baseMult;
+  score.chips += baseChips;
+  score.mult += baseMult;
 
   // Build event context
   const ctx: EventContext = {
@@ -68,11 +67,11 @@ export function scoreHand(
 
     // Base card chips
     const cardChips = cardScoreValue(card);
-    chips += cardChips;
+    score.chips += cardChips;
 
     // Card mult from enhancements
     const cardMult = cardMultValue(card);
-    mult += cardMult;
+    score.mult += cardMult;
 
     // Glass card: ×2 mult
     if (card.enhancement === 'glass') {
@@ -89,7 +88,7 @@ export function scoreHand(
     if (card.enhancement === 'lucky') {
       const roll = rng.random('lucky_card');
       if (roll < 0.2) {
-        mult += 20;
+        score.mult += 20;
         allEffects.push({ kind: 'mult', amount: 20 });
       }
       if (roll < 1 / 15) {
@@ -116,7 +115,7 @@ export function scoreHand(
         allEffects.push(...effects);
         for (const eff of effects) {
           simSteps.push({ t: 'joker_effect', uid: joker.uid, effect: eff });
-          applyEffect(eff, { chips: ref(chips), mult: ref(mult) }, xMultQueue, destroyedCards);
+          applyEffect(eff, score, xMultQueue, destroyedCards);
         }
       }
     }
@@ -134,7 +133,7 @@ export function scoreHand(
       allEffects.push(...effects);
       for (const eff of effects) {
         simSteps.push({ t: 'joker_effect', uid: joker.uid, effect: eff });
-        applyEffect(eff, { chips: ref(chips), mult: ref(mult) }, xMultQueue, destroyedCards);
+        applyEffect(eff, score, xMultQueue, destroyedCards);
       }
     }
   }
@@ -150,21 +149,17 @@ export function scoreHand(
   // Gold cards: $3 at end of round (handled in round end, not here)
 
   // ---- Deferred x-mult application ----
-  // x-mults are applied in order, each multiplying the current mult
   for (const xm of xMultQueue) {
-    mult = Math.floor(mult * xm);
+    score.mult = Math.floor(score.mult * xm);
   }
 
   // Ensure minimum mult of 1
-  if (mult < 1) mult = 1;
+  if (score.mult < 1) score.mult = 1;
 
   // Final score
-  const total = chips * mult;
-
-  // Update chips/mult references
-  chips = chips; // already accumulated
-  const finalChips = chips;
-  const finalMult = mult;
+  const total = score.chips * score.mult;
+  const finalChips = score.chips;
+  const finalMult = score.mult;
 
   simSteps.push({
     t: 'score_popup',
@@ -186,27 +181,21 @@ export function scoreHand(
 
 // ---- Effect application ----
 
-interface MutableRef { value: number }
-
-function ref(v: number): MutableRef {
-  return { value: v };
-}
-
 function applyEffect(
   eff: Effect,
-  score: { chips: MutableRef; mult: MutableRef },
+  score: { chips: number; mult: number },
   xMultQueue: number[],
   destroyedCards: string[],
 ): void {
   switch (eff.kind) {
     case 'chips':
-      score.chips.value += eff.amount;
+      score.chips += eff.amount;
       break;
     case 'mult':
-      score.mult.value += eff.amount;
+      score.mult += eff.amount;
       break;
     case 'xmult':
-      score.mult.value = Math.floor(score.mult.value * eff.mult);
+      score.mult = Math.floor(score.mult * eff.mult);
       break;
     case 'xmult_hand':
       xMultQueue.push(eff.mult);
@@ -214,7 +203,6 @@ function applyEffect(
     case 'destroy_card':
       destroyedCards.push(eff.cardUid);
       break;
-    // Other effects (money, deck mods, etc.) handled by the engine
     default:
       break;
   }
