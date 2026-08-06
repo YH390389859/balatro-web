@@ -8,6 +8,7 @@ import { scoreHand, applyPostHandEffects } from '../engine/scoring';
 import { drawCards, reshuffleFromDiscard } from '../engine/deck';
 import { generateShop } from '../engine/shop';
 import { fireEvent } from '../engine/events';
+import { getConsumableRegistry } from '../consumables';
 import { RNGManager } from '../rng';
 import {
   STARTING_HANDS, STARTING_DISCARDS, INTEREST_RATE,
@@ -271,8 +272,138 @@ export function dispatchAction(state: RunState, action: GameAction, extras: Acti
     case 'USE_CONSUMABLE': {
       const idx = state.consumables.findIndex(c => c?.uid === action.cardUid);
       if (idx < 0) return;
-      // TODO: implement consumable effects via consumable registry
+      const consumable = state.consumables[idx];
+      if (!consumable) return;
+
+      const consReg = getConsumableRegistry();
+      const def = consReg.get(consumable.defId);
+      if (!def) {
+        state.consumables[idx] = null;
+        return;
+      }
+
+      // Apply consumable effects
+      const effects = def.use(action.targetCardUid);
+      for (const eff of effects) {
+        switch (eff.kind) {
+          case 'upgrade_hand': {
+            const key = eff.type;
+            const current = state.pokerHands[key];
+            if (current) {
+              current.level += (eff.levels ?? 1);
+            }
+            break;
+          }
+          case 'set_enhancement': {
+            const deckCards = [...state.deck, ...state.hand];
+            const target = deckCards.find(c => c.uid === eff.cardUid);
+            if (target) {
+              target.enhancement = eff.value;
+            }
+            break;
+          }
+          case 'set_seal': {
+            const deckCards = [...state.deck, ...state.hand];
+            const target = deckCards.find(c => c.uid === eff.cardUid);
+            if (target) {
+              target.seal = eff.value;
+            }
+            break;
+          }
+          case 'money': {
+            if (eff.amount === -Infinity) {
+              state.money = 0;
+            } else if (consumable.defId === 'the_hermit') {
+              state.money = Math.min(state.money * 2, 20);
+            } else if (consumable.defId === 'temperance') {
+              const totalSell = state.jokers.reduce((sum, j) => sum + j.sellValue, 0);
+              state.money = Math.min(state.money + totalSell, 50);
+            } else {
+              state.money += eff.amount;
+            }
+            break;
+          }
+          case 'create_consumable': {
+            // Create a random consumable
+            const consRegCreate = getConsumableRegistry();
+            const allConsumables = [...consRegCreate.values()].filter(c => c.type === 'tarot' || c.type === 'planet');
+            if (allConsumables.length > 0) {
+              const randomDef = allConsumables[Math.floor(Math.random() * allConsumables.length)];
+              const newCons = {
+                uid: `cons_gen_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                defId: randomDef.id,
+                type: randomDef.type,
+              };
+              const emptyIdx = state.consumables.findIndex(c => c === null);
+              if (emptyIdx >= 0) {
+                state.consumables[emptyIdx] = newCons;
+              } else if (state.consumables.length < state.consumableSlots) {
+                state.consumables.push(newCons);
+              }
+            }
+            break;
+          }
+          case 'create_joker': {
+            const emptySlot = state.jokerSlots - state.jokers.filter(j => !j.negative).length;
+            if (emptySlot > 0) {
+              // Create a random joker
+              const jokerReg = [...jokerDefs.values()];
+              if (jokerReg.length > 0) {
+                const rarities: Array<'common' | 'uncommon' | 'rare' | 'legendary'> = ['common', 'uncommon', 'rare', 'legendary'];
+                const weights = [70, 20, 8, 2];
+                const totalW = weights.reduce((a, b) => a + b, 0);
+                let r = Math.random() * totalW;
+                let pickedRarity = 'common';
+                for (let i = 0; i < rarities.length; i++) {
+                  r -= weights[i];
+                  if (r <= 0) { pickedRarity = rarities[i]; break; }
+                }
+                const candidates = jokerReg.filter(j => j.rarity === pickedRarity);
+                const def = candidates.length > 0 ? candidates[Math.floor(Math.random() * candidates.length)] : jokerReg[0];
+                state.jokers.push({
+                  uid: `joker_gen_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                  defId: def.id,
+                  edition: 'none',
+                  counters: {},
+                  sellValue: def.sellValue,
+                });
+              }
+            }
+            break;
+          }
+          case 'destroy_card': {
+            const handIdx = state.hand.findIndex(c => c.uid === eff.cardUid);
+            if (handIdx >= 0) {
+              state.hand.splice(handIdx, 1);
+            }
+            break;
+          }
+          case 'modify_hand_size': {
+            state.handSize += eff.n;
+            if (state.handSize < 1) state.handSize = 1;
+            break;
+          }
+          case 'modify_slots': {
+            if (eff.joker) state.jokerSlots += eff.joker;
+            if (eff.consumable) state.consumableSlots += eff.consumable;
+            break;
+          }
+          case 'gain_hands': {
+            state.hands += eff.n;
+            break;
+          }
+          case 'gain_discards': {
+            state.discards += eff.n;
+            break;
+          }
+        }
+      }
+
+      // Remove the used consumable
       state.consumables[idx] = null;
+
+      // Fire event for tarot/planet/spectral used
+      fireEvent('onConsumableUsed', state, jokerDefs);
       break;
     }
 
@@ -287,10 +418,42 @@ export function dispatchAction(state: RunState, action: GameAction, extras: Acti
 
     case 'SELECT_BLIND': {
       state.blindIndex = action.blindIndex as 0 | 1 | 2;
-      state.requiredScore = state.blinds[action.blindIndex].scoreRequired;
+      const blind = state.blinds[action.blindIndex];
+      state.requiredScore = blind.scoreRequired;
       state.phase = 'playing';
       state.screen = 'run';
       state.shop = null;
+
+      // Apply boss blind effects
+      const bossEffect = blind.bossEffect;
+      state.handsTotal = STARTING_HANDS;
+      state.discardsTotal = STARTING_DISCARDS;
+
+      if (bossEffect) {
+        // Check if player has Chicot (legendary joker that disables boss effects)
+        const hasChicot = state.jokers.some(j => j.defId === 'chicot');
+        if (!hasChicot) {
+          if (bossEffect.onlyOneHand) {
+            state.hands = 1;
+            state.handsTotal = 1;
+          }
+          if (bossEffect.noDiscards) {
+            state.discards = 0;
+            state.discardsTotal = 0;
+          }
+          // Apply suit debuff to deck
+          if (bossEffect.debuffSuit) {
+            const debuffSuit = bossEffect.debuffSuit;
+            for (const card of state.deck) {
+              if (card.suit === debuffSuit) card.debuffed = true;
+            }
+            for (const card of state.hand) {
+              if (card.suit === debuffSuit) card.debuffed = true;
+            }
+          }
+        }
+      }
+
       fireEvent('onBlindSelected', state, jokerDefs);
       fireEvent('onRoundStart', state, jokerDefs);
 
